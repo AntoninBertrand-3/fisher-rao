@@ -1,0 +1,840 @@
+{
+  "setup": {
+    "data": "UCI HAR Dataset, official train/test split",
+    "channels": [
+      "total_acc_x",
+      "total_acc_y",
+      "total_acc_z",
+      "body_gyro_x",
+      "body_gyro_y",
+      "body_gyro_z"
+    ],
+    "descriptor": "sample mean and unbiased sample covariance of each 128-sample window",
+    "subsample_per_class": null,
+    "activities": [
+      "WALKING",
+      "WALKING_UPSTAIRS",
+      "WALKING_DOWNSTAIRS",
+      "SITTING",
+      "STANDING",
+      "LAYING"
+    ],
+    "n_train": 7352,
+    "n_test": 2947,
+    "karcher_tol": 1e-06,
+    "karcher_max_iter": 300,
+    "karcher_step": 1.0,
+    "karcher_backtracking": true,
+    "eval_tol": 1e-10,
+    "triangle_tol": 1e-08,
+    "spd_mean_tol": 1e-12,
+    "orientation": "center first for d_F, delta_c and delta_perp",
+    "note": "centers are stationary points of their objective, not certified global minima"
+  },
+  "results": {
+    "dF": {
+      "accuracy": 0.7763827621309807,
+      "macro_f1": 0.7713318978638424,
+      "recall": [
+        0.6955645161290323,
+        0.6305732484076433,
+        0.7309523809523809,
+        0.7046843177189409,
+        0.8853383458646616,
+        0.9720670391061452
+      ],
+      "confusion": [
+        [
+          345,
+          60,
+          91,
+          0,
+          0,
+          0
+        ],
+        [
+          122,
+          297,
+          52,
+          0,
+          0,
+          0
+        ],
+        [
+          70,
+          43,
+          307,
+          0,
+          0,
+          0
+        ],
+        [
+          7,
+          0,
+          0,
+          346,
+          138,
+          0
+        ],
+        [
+          21,
+          2,
+          0,
+          38,
+          471,
+          0
+        ],
+        [
+          6,
+          7,
+          1,
+          1,
+          0,
+          522
+        ]
+      ],
+      "subject_accuracy": {
+        "2": 0.8145695364238411,
+        "4": 0.7602523659305994,
+        "9": 0.6354166666666666,
+        "10": 0.5204081632653061,
+        "12": 0.825,
+        "13": 0.8256880733944955,
+        "18": 0.7362637362637363,
+        "20": 0.8192090395480226,
+        "24": 0.979002624671916
+      },
+      "disagreement_with_dF": 0.0,
+      "fit_time": 2913.2036015000012,
+      "predict_time": 144.08435469999858
+    },
+    "delta_c": {
+      "accuracy": 0.7869019341703427,
+      "macro_f1": 0.7824393112418644,
+      "recall": [
+        0.6733870967741935,
+        0.6815286624203821,
+        0.7547619047619047,
+        0.7067209775967414,
+        0.8834586466165414,
+        0.9869646182495344
+      ],
+      "confusion": [
+        [
+          334,
+          47,
+          115,
+          0,
+          0,
+          0
+        ],
+        [
+          107,
+          321,
+          43,
+          0,
+          0,
+          0
+        ],
+        [
+          78,
+          25,
+          317,
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          2,
+          0,
+          347,
+          134,
+          0
+        ],
+        [
+          19,
+          6,
+          0,
+          37,
+          470,
+          0
+        ],
+        [
+          3,
+          2,
+          2,
+          0,
+          0,
+          530
+        ]
+      ],
+      "subject_accuracy": {
+        "2": 0.8245033112582781,
+        "4": 0.7476340694006309,
+        "9": 0.6736111111111112,
+        "10": 0.5136054421768708,
+        "12": 0.8125,
+        "13": 0.8226299694189603,
+        "18": 0.7994505494505495,
+        "20": 0.8248587570621468,
+        "24": 0.9868766404199475
+      },
+      "disagreement_with_dF": 0.07329487614523245,
+      "fit_time": 5.046069900003204,
+      "predict_time": 1.1395823000020755
+    },
+    "delta_perp": {
+      "accuracy": 0.7784187309127927,
+      "macro_f1": 0.7740217860301591,
+      "recall": [
+        0.6895161290322581,
+        0.6539278131634819,
+        0.7476190476190476,
+        0.6883910386965377,
+        0.8984962406015038,
+        0.957169459962756
+      ],
+      "confusion": [
+        [
+          342,
+          60,
+          94,
+          0,
+          0,
+          0
+        ],
+        [
+          112,
+          308,
+          51,
+          0,
+          0,
+          0
+        ],
+        [
+          68,
+          38,
+          314,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          338,
+          148,
+          0
+        ],
+        [
+          21,
+          1,
+          0,
+          32,
+          478,
+          0
+        ],
+        [
+          6,
+          2,
+          0,
+          0,
+          15,
+          514
+        ]
+      ],
+      "subject_accuracy": {
+        "2": 0.8245033112582781,
+        "4": 0.7602523659305994,
+        "9": 0.6388888888888888,
+        "10": 0.4965986394557823,
+        "12": 0.83125,
+        "13": 0.8287461773700305,
+        "18": 0.7472527472527473,
+        "20": 0.8163841807909604,
+        "24": 0.9868766404199475
+      },
+      "disagreement_with_dF": 0.027824906684764165,
+      "fit_time": 5.513345499999559,
+      "predict_time": 0.9849207000006572
+    },
+    "cov_only": {
+      "accuracy": 0.667458432304038,
+      "macro_f1": 0.6688354342519335,
+      "recall": [
+        0.7096774193548387,
+        0.8259023354564756,
+        0.6857142857142857,
+        0.639511201629328,
+        0.7218045112781954,
+        0.44692737430167595
+      ],
+      "confusion": [
+        [
+          352,
+          55,
+          89,
+          0,
+          0,
+          0
+        ],
+        [
+          52,
+          389,
+          30,
+          0,
+          0,
+          0
+        ],
+        [
+          83,
+          49,
+          288,
+          0,
+          0,
+          0
+        ],
+        [
+          5,
+          2,
+          0,
+          314,
+          159,
+          11
+        ],
+        [
+          20,
+          0,
+          0,
+          112,
+          384,
+          16
+        ],
+        [
+          7,
+          0,
+          0,
+          178,
+          112,
+          240
+        ]
+      ],
+      "subject_accuracy": {
+        "2": 0.695364238410596,
+        "4": 0.6246056782334385,
+        "9": 0.375,
+        "10": 0.5850340136054422,
+        "12": 0.665625,
+        "13": 0.8134556574923547,
+        "18": 0.6648351648351648,
+        "20": 0.6412429378531074,
+        "24": 0.868766404199475
+      },
+      "disagreement_with_dF": 0.342042755344418,
+      "fit_time": 0.5947583000015584,
+      "predict_time": 0.5819147000001976
+    },
+    "mean_only": {
+      "accuracy": 0.5493722429589413,
+      "macro_f1": 0.532711308382751,
+      "recall": [
+        0.14112903225806453,
+        0.5201698513800425,
+        0.4928571428571429,
+        0.6863543788187373,
+        0.5,
+        0.9199255121042831
+      ],
+      "confusion": [
+        [
+          70,
+          90,
+          104,
+          27,
+          205,
+          0
+        ],
+        [
+          9,
+          245,
+          130,
+          24,
+          63,
+          0
+        ],
+        [
+          28,
+          87,
+          207,
+          33,
+          65,
+          0
+        ],
+        [
+          0,
+          0,
+          69,
+          337,
+          85,
+          0
+        ],
+        [
+          72,
+          83,
+          39,
+          72,
+          266,
+          0
+        ],
+        [
+          0,
+          43,
+          0,
+          0,
+          0,
+          494
+        ]
+      ],
+      "subject_accuracy": {
+        "2": 0.5960264900662252,
+        "4": 0.45741324921135645,
+        "9": 0.4548611111111111,
+        "10": 0.25170068027210885,
+        "12": 0.553125,
+        "13": 0.5932721712538226,
+        "18": 0.5439560439560439,
+        "20": 0.6610169491525424,
+        "24": 0.7506561679790026
+      },
+      "disagreement_with_dF": 0.40685442823210044,
+      "fit_time": 0.00024000000121304765,
+      "predict_time": 0.001043000000208849
+    }
+  },
+  "center_diagnostics": {
+    "dF": [
+      [
+        {
+          "start": "arithmetic",
+          "n_iter": 9,
+          "objective": 1.7189549493686938,
+          "karcher_residual": 2.1470029207365982e-07,
+          "runtime": 453.55106780000096
+        },
+        {
+          "start": "geometric_cov",
+          "n_iter": 9,
+          "objective": 1.7189549493687193,
+          "karcher_residual": 3.279377261799083e-07,
+          "runtime": 461.5267498000012
+        }
+      ],
+      [
+        {
+          "start": "arithmetic",
+          "n_iter": 10,
+          "objective": 2.544517286798098,
+          "karcher_residual": 9.836246638735794e-07,
+          "runtime": 431.056082699999
+        },
+        {
+          "start": "geometric_cov",
+          "n_iter": 11,
+          "objective": 2.544517286797776,
+          "karcher_residual": 3.793221612168226e-07,
+          "runtime": 466.70449720000033
+        }
+      ],
+      [
+        {
+          "start": "arithmetic",
+          "n_iter": 9,
+          "objective": 1.9507027383646307,
+          "karcher_residual": 9.934790121205478e-07,
+          "runtime": 353.2459472999999
+        },
+        {
+          "start": "geometric_cov",
+          "n_iter": 10,
+          "objective": 1.9507027383643007,
+          "karcher_residual": 4.027495978235194e-07,
+          "runtime": 397.278950599999
+        }
+      ],
+      [
+        {
+          "start": "arithmetic",
+          "n_iter": 66,
+          "objective": 34.30571446870635,
+          "karcher_residual": 9.569803736686232e-07,
+          "runtime": 2381.5328480999997
+        },
+        {
+          "start": "geometric_cov",
+          "n_iter": 66,
+          "objective": 34.305714468706306,
+          "karcher_residual": 1.033406717792532e-06,
+          "runtime": 2371.2088963999995
+        }
+      ],
+      [
+        {
+          "start": "arithmetic",
+          "n_iter": 44,
+          "objective": 24.78870407181141,
+          "karcher_residual": 8.539324107474794e-07,
+          "runtime": 1885.443761300001
+        },
+        {
+          "start": "geometric_cov",
+          "n_iter": 41,
+          "objective": 24.788704071811814,
+          "karcher_residual": 1.0605483689371962e-06,
+          "runtime": 1775.4226406999987
+        }
+      ],
+      [
+        {
+          "start": "arithmetic",
+          "n_iter": 63,
+          "objective": 42.36012007976053,
+          "karcher_residual": 9.522371044504199e-07,
+          "runtime": 2410.1732902000003
+        },
+        {
+          "start": "geometric_cov",
+          "n_iter": 64,
+          "objective": 42.360120079757145,
+          "karcher_residual": 1.0162174160607604e-06,
+          "runtime": 2444.7379846999993
+        }
+      ]
+    ],
+    "delta_c": [
+      {
+        "objective": 1.6548203544477462,
+        "grad_norm": 1.2204027629942196e-08,
+        "best_start": 0,
+        "objectives": [
+          1.6548203544477462,
+          1.6548203544477462
+        ],
+        "grad_norms": [
+          1.2204027629942196e-08,
+          1.5485079595696075e-08
+        ],
+        "n_iters": [
+          19,
+          17
+        ],
+        "success": [
+          true,
+          true
+        ],
+        "messages": [
+          "Optimization terminated successfully.",
+          "Optimization terminated successfully."
+        ]
+      },
+      {
+        "objective": 2.3556993940373676,
+        "grad_norm": 1.4100248845451373e-08,
+        "best_start": 0,
+        "objectives": [
+          2.3556993940373676,
+          2.3556993940373676
+        ],
+        "grad_norms": [
+          1.4100248845451373e-08,
+          1.5374921290293294e-08
+        ],
+        "n_iters": [
+          24,
+          22
+        ],
+        "success": [
+          true,
+          true
+        ],
+        "messages": [
+          "Optimization terminated successfully.",
+          "Optimization terminated successfully."
+        ]
+      },
+      {
+        "objective": 1.8573041577101428,
+        "grad_norm": 1.0514625939956119e-08,
+        "best_start": 1,
+        "objectives": [
+          1.857304157710143,
+          1.8573041577101428
+        ],
+        "grad_norms": [
+          2.5383316303480944e-09,
+          1.0514625939956119e-08
+        ],
+        "n_iters": [
+          20,
+          19
+        ],
+        "success": [
+          true,
+          true
+        ],
+        "messages": [
+          "Optimization terminated successfully.",
+          "Optimization terminated successfully."
+        ]
+      },
+      {
+        "objective": 30.76724551375261,
+        "grad_norm": 7.471873565101859e-09,
+        "best_start": 0,
+        "objectives": [
+          30.76724551375261,
+          30.76724551375261
+        ],
+        "grad_norms": [
+          7.471873565101859e-09,
+          6.402358943792019e-08
+        ],
+        "n_iters": [
+          50,
+          69
+        ],
+        "success": [
+          false,
+          false
+        ],
+        "messages": [
+          "Desired error not necessarily achieved due to precision loss.",
+          "Desired error not necessarily achieved due to precision loss."
+        ]
+      },
+      {
+        "objective": 21.251061539604535,
+        "grad_norm": 3.881705642223886e-09,
+        "best_start": 1,
+        "objectives": [
+          21.25106153960454,
+          21.251061539604535
+        ],
+        "grad_norms": [
+          1.4341788856086244e-08,
+          3.881705642223886e-09
+        ],
+        "n_iters": [
+          43,
+          49
+        ],
+        "success": [
+          false,
+          true
+        ],
+        "messages": [
+          "Desired error not necessarily achieved due to precision loss.",
+          "Optimization terminated successfully."
+        ]
+      },
+      {
+        "objective": 37.686049213116,
+        "grad_norm": 6.475075122279519e-08,
+        "best_start": 0,
+        "objectives": [
+          37.686049213116,
+          37.686049213116
+        ],
+        "grad_norms": [
+          6.475075122279519e-08,
+          3.464232344548148e-08
+        ],
+        "n_iters": [
+          49,
+          68
+        ],
+        "success": [
+          false,
+          false
+        ],
+        "messages": [
+          "Desired error not necessarily achieved due to precision loss.",
+          "Desired error not necessarily achieved due to precision loss."
+        ]
+      }
+    ],
+    "delta_perp": [
+      {
+        "objective": 1.6482251238079184,
+        "grad_norm": 7.876155549235387e-09,
+        "best_start": 0,
+        "objectives": [
+          1.6482251238079184,
+          1.6482251238079184
+        ],
+        "grad_norms": [
+          7.876155549235387e-09,
+          4.7815554528588545e-09
+        ],
+        "n_iters": [
+          17,
+          16
+        ],
+        "success": [
+          true,
+          true
+        ],
+        "messages": [
+          "Optimization terminated successfully.",
+          "Optimization terminated successfully."
+        ]
+      },
+      {
+        "objective": 2.388528306420751,
+        "grad_norm": 1.1727020187890438e-09,
+        "best_start": 0,
+        "objectives": [
+          2.388528306420751,
+          2.388528306420751
+        ],
+        "grad_norms": [
+          1.1727020187890438e-09,
+          9.61109821284071e-09
+        ],
+        "n_iters": [
+          19,
+          16
+        ],
+        "success": [
+          true,
+          true
+        ],
+        "messages": [
+          "Optimization terminated successfully.",
+          "Optimization terminated successfully."
+        ]
+      },
+      {
+        "objective": 1.8510396700251266,
+        "grad_norm": 1.1756135523578012e-08,
+        "best_start": 0,
+        "objectives": [
+          1.8510396700251266,
+          1.8510396700251266
+        ],
+        "grad_norms": [
+          1.1756135523578012e-08,
+          8.892813544001974e-09
+        ],
+        "n_iters": [
+          16,
+          16
+        ],
+        "success": [
+          true,
+          true
+        ],
+        "messages": [
+          "Optimization terminated successfully.",
+          "Optimization terminated successfully."
+        ]
+      },
+      {
+        "objective": 25.42348759311364,
+        "grad_norm": 2.600382908345325e-09,
+        "best_start": 0,
+        "objectives": [
+          25.42348759311364,
+          25.423487593113666
+        ],
+        "grad_norms": [
+          2.600382908345325e-09,
+          3.6584465644608096e-07
+        ],
+        "n_iters": [
+          45,
+          48
+        ],
+        "success": [
+          true,
+          false
+        ],
+        "messages": [
+          "Optimization terminated successfully.",
+          "Desired error not necessarily achieved due to precision loss."
+        ]
+      },
+      {
+        "objective": 19.278214308801342,
+        "grad_norm": 8.715412788091209e-10,
+        "best_start": 1,
+        "objectives": [
+          19.278214308801353,
+          19.278214308801342
+        ],
+        "grad_norms": [
+          5.083215768055904e-09,
+          8.715412788091209e-10
+        ],
+        "n_iters": [
+          40,
+          42
+        ],
+        "success": [
+          true,
+          true
+        ],
+        "messages": [
+          "Optimization terminated successfully.",
+          "Optimization terminated successfully."
+        ]
+      },
+      {
+        "objective": 31.162094880957262,
+        "grad_norm": 4.743660708350898e-08,
+        "best_start": 0,
+        "objectives": [
+          31.162094880957262,
+          31.162094880957728
+        ],
+        "grad_norms": [
+          4.743660708350898e-08,
+          3.555235625024482e-07
+        ],
+        "n_iters": [
+          45,
+          54
+        ],
+        "success": [
+          false,
+          false
+        ],
+        "messages": [
+          "Desired error not necessarily achieved due to precision loss.",
+          "Desired error not necessarily achieved due to precision loss."
+        ]
+      }
+    ],
+    "cov_only": [
+      {
+        "residual": 2.6793390642030194e-14
+      },
+      {
+        "residual": 2.2119187622480345e-13
+      },
+      {
+        "residual": 1.2151498013003378e-13
+      },
+      {
+        "residual": 3.2973145634376765e-13
+      },
+      {
+        "residual": 5.458884129355424e-13
+      },
+      {
+        "residual": 3.3361490950276577e-13
+      }
+    ]
+  }
+}

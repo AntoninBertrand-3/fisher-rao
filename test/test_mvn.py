@@ -2,9 +2,9 @@ import unittest
 
 import numpy as np
 
-from src.distance import _reduced_problem, _skew_objective, dist2_d0, dist2_dF
-from src.mvn import (_lifted_endpoint, _symmetric_function, _whiten, exp_map_mvn,
-                     fisher_norm2, log_map_mvn)
+from src.distance import _reduced_problem, _skew_objective, dist2_d0, dist2_dF, dist2_dF_with_minimizer
+from src.mvn import (_lifted_endpoint, _lifted_endpoint_inverse, _lifted_log, _symmetric_function,
+                     _whiten, exp_map_mvn, fisher_norm2, log_map_mvn)
 from src.simulated_data import exp_map_spd
 
 
@@ -123,6 +123,43 @@ class TestMVNMaps(unittest.TestCase):
         # Sigma = 2I : v^T v / 2 + Tr((T / 2)^2) / 2.
         v, T = np.array([1., 0., 2.]), np.diag([1., 2., 0.])
         self.assertAlmostEqual(fisher_norm2(2 * np.eye(3), v, T), 5 / 2 + 5 / 8, places=14)
+
+
+class TestLiftedLog(unittest.TestCase):
+    def setUp(self):
+        rng = np.random.default_rng(5)
+        n = 4
+        X, G = rng.normal(size=(2, n, n))
+        self.nu, self.C, self.S = rng.normal(size=n), X @ X.T / n + 0.5 * np.eye(n), G - G.T
+
+    def test_inverse(self):
+        G = _lifted_endpoint(self.nu, self.C, self.S)
+        np.testing.assert_allclose(G @ _lifted_endpoint_inverse(self.nu, self.C, self.S), np.eye(G.shape[0]),
+                                   atol=1e-11)
+
+    def test_matches_direct_log_when_well_conditioned(self):
+        G = _lifted_endpoint(self.nu, self.C, self.S)
+        np.testing.assert_allclose(_lifted_log(self.nu, self.C, self.S), _symmetric_function(G, np.log),
+                                   atol=1e-11)
+
+    def test_far_endpoint(self):
+        # d_F ~ 15 with a large mean shift: the lift has condition number ~1e17, beyond a direct
+        # eigendecomposition. The logarithm must stay finite, have Fisher norm d_F and reach
+        # the endpoint.
+        n = 6
+        mu0, Sigma0 = np.zeros(n), np.eye(n)
+        mu1 = np.zeros(n)
+        mu1[0] = 60.0
+        Sigma1 = np.diag([2e-3, 0.6, 1.0, 1.5, 3.0, 0.01])
+        d2, K = dist2_dF_with_minimizer(mu0, Sigma0, mu1, Sigma1)
+        self.assertGreater(np.linalg.cond(_lifted_endpoint(mu1, Sigma1, 2 * K)), 1e15)
+        v, T = log_map_mvn(mu0, Sigma0, mu1, Sigma1)
+        self.assertAlmostEqual(np.sqrt(fisher_norm2(Sigma0, v, T)) / np.sqrt(d2), 1.0, places=9)
+        mu_end, Sigma_end = exp_map_mvn(mu0, Sigma0, v, T)
+        np.testing.assert_allclose(mu_end, mu1, rtol=1e-7, atol=1e-8)
+        # Affine-invariant comparison: Sigma1^{-1/2} Sigma_end Sigma1^{-1/2} = I.
+        whitener = np.diag(np.diag(Sigma1)**-0.5)
+        np.testing.assert_allclose(whitener @ Sigma_end @ whitener, np.eye(n), atol=1e-7)
 
 
 if __name__ == "__main__":

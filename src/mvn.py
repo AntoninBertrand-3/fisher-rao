@@ -85,6 +85,74 @@ def _lifted_endpoint(nu: np.ndarray, C: np.ndarray, S: np.ndarray) -> np.ndarray
     return M @ D @ M.T
 
 
+def _lifted_endpoint_inverse(nu: np.ndarray, C: np.ndarray, S: np.ndarray) -> np.ndarray:
+    """
+    Inverse of the lift G_1(S) of _lifted_endpoint, formed without inverting G_1(S).
+
+    Block multiplication gives M(nu, S)^{-1} = M(-nu, -S), hence
+    G_1(S)^{-1} = M(-nu, -S)^T diag(C, 1, C^{-1}) M(-nu, -S).
+
+    Parameters
+    ----------
+    nu : ndarray
+        Normalized mean of shape (n_features,).
+    C : ndarray
+        Normalized SPD covariance of shape (n_features, n_features).
+    S : ndarray
+        Skew-symmetric fiber parameter of shape (n_features, n_features).
+
+    Returns
+    -------
+    ndarray
+        SPD matrix G_1(S)^{-1} of shape (2 n_features + 1, 2 n_features + 1).
+    """
+    n = nu.size
+    M_inv = np.eye(2 * n + 1)
+    M_inv[n, :n] = -nu
+    M_inv[n + 1:, :n] = -S - 0.5 * np.outer(nu, nu)
+    M_inv[n + 1:, n] = nu
+    D_inv = np.zeros((2 * n + 1, 2 * n + 1))
+    D_inv[:n, :n] = C
+    D_inv[n, n] = 1.0
+    D_inv[n + 1:, n + 1:] = np.linalg.inv(C)
+    return M_inv.T @ D_inv @ M_inv
+
+
+def _lifted_log(nu: np.ndarray, C: np.ndarray, S: np.ndarray) -> np.ndarray:
+    """
+    Matrix logarithm of the lift G = G_1(S), accurate when G is ill-conditioned.
+
+    For far endpoints the smallest eigenvalues of G fall below the roundoff
+    eps ||G|| of a direct eigendecomposition and can even come out negative. Since
+    the eigenvalues of G below 1 are the inverses of those of G^{-1} above 1, with
+    the same eigenvectors,
+    log G = sum_{lambda_i > 1} log(lambda_i) u_i u_i^T - sum_{kappa_j > 1} log(kappa_j) w_j w_j^T,
+    with (lambda_i, u_i) the eigenpairs of G and (kappa_j, w_j) those of G^{-1}
+    (_lifted_endpoint_inverse); only large, relatively accurate eigenvalues are used.
+
+    Parameters
+    ----------
+    nu : ndarray
+        Normalized mean of shape (n_features,).
+    C : ndarray
+        Normalized SPD covariance of shape (n_features, n_features).
+    S : ndarray
+        Skew-symmetric fiber parameter of shape (n_features, n_features).
+
+    Returns
+    -------
+    ndarray
+        Symmetric matrix log G_1(S) of shape (2 n_features + 1, 2 n_features + 1).
+    """
+    G = _lifted_endpoint(nu, C, S)
+    G_inv = _lifted_endpoint_inverse(nu, C, S)
+    lam, U = np.linalg.eigh(0.5 * (G + G.T))
+    kappa, W = np.linalg.eigh(0.5 * (G_inv + G_inv.T))
+    large, small = lam > 1, kappa > 1
+    return ((U[:, large] * np.log(lam[large])) @ U[:, large].T
+            - (W[:, small] * np.log(kappa[small])) @ W[:, small].T)
+
+
 def _horizontal_generator(a: np.ndarray, A: np.ndarray) -> np.ndarray:
     """
     Horizontal generator V(A, a) at the identity of the Kobayashi space.
@@ -217,7 +285,7 @@ def log_map_mvn(mu0: np.ndarray, Sigma0: np.ndarray, mu1: np.ndarray, Sigma1: np
     The pair is normalized to N(0, I), N(nu, C) with Sigma0 = L L^T, and K* is
     the BFGS minimizer of J(K) (dist2_dF_with_minimizer). The lift G_1(S) with
     S = 2 K* is the closest point of the fiber over N(nu, C); its logarithm
-    H = log G_1(2 K*) is horizontal and gives the normalized velocity
+    H = log G_1(2 K*) (computed by _lifted_log) is horizontal and gives the normalized velocity
     (a, A) = (H[:n, n], -H[:n, :n]), mapped back to (L a, L A L^T).
 
     The relation S = 2K between the fiber parameter and the skew variable of J
@@ -255,7 +323,7 @@ def log_map_mvn(mu0: np.ndarray, Sigma0: np.ndarray, mu1: np.ndarray, Sigma1: np
     L = np.linalg.cholesky(Sigma0)
     nu, C = _whiten(L, mu1 - mu0, Sigma1)
     n = mu0.size
-    H = _symmetric_function(_lifted_endpoint(nu, C, 2 * K), np.log)
+    H = _lifted_log(nu, C, 2 * K)
     a, A = H[:n, n], -H[:n, :n]
     v, T = L @ a, L @ A @ L.T
     if return_K:

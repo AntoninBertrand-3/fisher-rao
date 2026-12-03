@@ -24,3 +24,5 @@ Thumbs.db
 
 # Temporary results
 tmp/
+# Datasets (downloaded, not versioned)
+data/
