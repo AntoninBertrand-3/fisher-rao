@@ -50,17 +50,17 @@ The methodological goal is to obtain distances that are:
 
 The repository follows the layout of the earlier `Simulated_data` project:
 
-- `src/distance.py` — squared distances: `dist2_L2` (Euclidean, between MVNs),
+- `fisher_rao/distance.py` — squared distances: `dist2_L2` (Euclidean, between MVNs),
   `dist2_Fisher` (affine-invariant, between SPD matrices), `dist2_d0` (closed-form
   zeroth approximation) and `dist2_dF` (Fisher–Rao, by BFGS minimization of `J(K)`
   over skew-symmetric `K`, started at `K=0`);
-- `src/mvn.py` — Fisher–Rao `exp_map_mvn` (closed form, Kobayashi lift),
+- `fisher_rao/mvn.py` — Fisher–Rao `exp_map_mvn` (closed form, Kobayashi lift),
   `log_map_mvn` (from the minimizer `K*` of `J`, via the lift `G_1(2K*)`) and `fisher_norm2`;
-- `src/mean.py` — `arithmetic_mean` of MVNs, SPD `geometric_mean` (fixed point),
+- `fisher_rao/mean.py` — `arithmetic_mean` of MVNs, SPD `geometric_mean` (fixed point),
   `geometric_mean_mvn` (Fisher–Rao Karcher mean by Riemannian gradient descent) and
   `frechet_mean(means, covariances, dist2)` for the `d_0` and `d_F` geometric means;
-- `src/simulated_data.py` — `random_SPD`, SPD exponential map, `random_MVNs` around a central MVN;
-- `src/covariance.py` — sample estimators of Gaussian parameters.
+- `fisher_rao/simulated_data.py` — `random_SPD`, SPD exponential map, `random_MVNs` around a central MVN;
+- `fisher_rao/covariance.py` — sample estimators of Gaussian parameters.
 
 Experiments are scripts `scripts/run_*.py`, run from the repository root as modules,
 e.g. `python -m scripts.run_MVN_means`; figures are written to `output/`.
@@ -82,7 +82,7 @@ research notes refer to those archived files.
 - `docs/open_problems.md` — active research questions, ordered by priority.
 - `docs/bibliography.md` — references and why they matter.
 - `papers/` — local copies of relevant papers.
-- `src/` — reusable, tested mathematical/numerical code, as flat modules imported with `from src.<module> import ...`.
+- `fisher_rao/` — reusable, tested mathematical/numerical code, as flat modules imported with `from fisher_rao.<module> import ...`.
 - `scripts/` — experiment scripts `run_*.py`, run from the repository root.
 - `output/` — figures and data written by the scripts.
 - `test/` — automated `unittest` tests, one `test_<module>.py` per module.

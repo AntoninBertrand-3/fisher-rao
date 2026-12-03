@@ -3,7 +3,7 @@ from typing import Callable
 import numpy as np
 from scipy.linalg import solve_triangular
 
-from src.distance import dist2_dF_with_minimizer
+from fisher_rao.distance import dist2_dF_with_minimizer
 
 
 def _symmetric_function(X: np.ndarray, f: Callable[[np.ndarray], np.ndarray]) -> np.ndarray:

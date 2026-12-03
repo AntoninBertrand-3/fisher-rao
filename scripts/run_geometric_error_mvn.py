@@ -3,11 +3,11 @@ import time
 import numpy as np
 import matplotlib.pyplot as plt
 
-from src.simulated_data import random_SPD
-from src.covariance import estimate_descriptors
-from src.mean import geometric_mean_mvn
-from src.mvn import fisher_norm2, log_map_mvn
-from src.distance import dist2_dF
+from fisher_rao.simulated_data import random_SPD
+from fisher_rao.covariance import estimate_descriptors
+from fisher_rao.mean import geometric_mean_mvn
+from fisher_rao.mvn import fisher_norm2, log_map_mvn
+from fisher_rao.distance import dist2_dF
 
 
 def objective_and_gradient(

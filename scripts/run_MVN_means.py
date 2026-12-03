@@ -3,9 +3,9 @@ import time
 import numpy as np
 import matplotlib.pyplot as plt
 
-from src.simulated_data import random_SPD, random_MVNs
-from src.mean import arithmetic_mean, frechet_mean
-from src.distance import dist2_d0, dist2_dF
+from fisher_rao.simulated_data import random_SPD, random_MVNs
+from fisher_rao.mean import arithmetic_mean, frechet_mean
+from fisher_rao.distance import dist2_d0, dist2_dF
 
 
 def mse_curves_MVN_means(

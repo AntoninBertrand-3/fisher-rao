@@ -3,9 +3,9 @@ import time
 import numpy as np
 import matplotlib.pyplot as plt
 
-from src.simulated_data import random_SPD
-from src.mean import frechet_mean
-from src.distance import dist2_d0, dist2_dF
+from fisher_rao.simulated_data import random_SPD
+from fisher_rao.mean import frechet_mean
+from fisher_rao.distance import dist2_d0, dist2_dF
 from scripts.run_geometric_mean_mvn import random_MVNs_exp
 
 

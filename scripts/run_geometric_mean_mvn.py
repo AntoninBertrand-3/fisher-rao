@@ -4,10 +4,10 @@ import time
 import numpy as np
 import matplotlib.pyplot as plt
 
-from src.simulated_data import random_SPD, random_tangent_vector
-from src.mean import geometric_mean_mvn
-from src.mvn import exp_map_mvn
-from src.distance import dist2_dF
+from fisher_rao.simulated_data import random_SPD, random_tangent_vector
+from fisher_rao.mean import geometric_mean_mvn
+from fisher_rao.mvn import exp_map_mvn
+from fisher_rao.distance import dist2_dF
 
 
 def random_MVNs_exp(

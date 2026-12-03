@@ -403,11 +403,11 @@ For nontrivial performance changes, measure runtime rather than assuming an opti
 
 # 10. Numerical correctness and SPD safety
 
-Reusable mathematical implementations belong in `src/`.
+Reusable mathematical implementations belong in `fisher_rao/`.
 
 Exploratory work belongs in `scripts/run_*.py`.
 
-Do not move exploratory code into `src/` until the mathematical definition is stable and the implementation has tests.
+Do not move exploratory code into `fisher_rao/` until the mathematical definition is stable and the implementation has tests.
 
 Prefer Python with NumPy/SciPy unless the repository later specifies otherwise.
 
@@ -571,7 +571,7 @@ If a citation cannot be identified confidently, mark it unresolved rather than i
 
 Use the following separation.
 
-## `src/`
+## `fisher_rao/`
 
 Stable reusable implementations.
 
@@ -600,7 +600,7 @@ Examples:
 
 ## `test/`
 
-`unittest` tests for stable code, one `test_<module>.py` per `src/` module.
+`unittest` tests for stable code, one `test_<module>.py` per `fisher_rao/` module.
 
 Tests should prefer mathematical invariants and exact special cases over tests that merely duplicate implementation details.
 

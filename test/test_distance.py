@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from src.distance import (dist2_L2, dist2_Fisher, dist2_d0, dist2_dF, dist2_dF_iterates, dist2_delta_c, dist2_delta_perp,
+from fisher_rao.distance import (dist2_L2, dist2_Fisher, dist2_d0, dist2_dF, dist2_dF_iterates, dist2_delta_c, dist2_delta_perp,
                           dist2_dF_with_minimizer, _reduced_problem, _skew_objective)
 
 

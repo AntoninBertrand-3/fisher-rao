@@ -5,9 +5,9 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from scripts.run_geometric_mean_mvn import random_MVNs_exp
-from src.simulated_data import random_SPD
-from src.mean import geometric_mean_mvn
-from src.distance import dist2_dF
+from fisher_rao.simulated_data import random_SPD
+from fisher_rao.mean import geometric_mean_mvn
+from fisher_rao.distance import dist2_dF
 
 N_FEATURES = 3
 NS = (5, 10, 20, 50, 100, 200, 500)

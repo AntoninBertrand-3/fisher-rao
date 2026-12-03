@@ -5,7 +5,7 @@ import numpy as np
 from scipy.stats import ortho_group
 
 from scripts.run_dF_random_geodesics import MAX_ITER, TOL, evaluate_case, latex_sci
-from src.mvn import exp_map_mvn, fisher_norm2
+from fisher_rao.mvn import exp_map_mvn, fisher_norm2
 
 DIMENSIONS = (2, 5, 10, 30)
 MEAN_NORMS = (0.5, 10.0)        # ||a||

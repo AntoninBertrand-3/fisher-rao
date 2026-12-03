@@ -6,7 +6,7 @@ exp(-d_F(P, C_k)^2 / (2 tau^2)) / Z(tau) with respect to the Fisher volume (Z do
 on C_k by affine invariance). The Bayes rule is then h_F(P) = argmin_k d_F(P, C_k), and its
 posterior probabilities are q_k(P) = softmax_k(-d_F(P, C_k)^2 / (2 tau^2)).
 
-Sampling: chains of src.riemannian_gaussian centered at N(0, I), transported to C_k by the
+Sampling: chains of fisher_rao.riemannian_gaussian centered at N(0, I), transported to C_k by the
 isometry (mu, Sigma) -> (mu_k + L_k mu, L_k Sigma L_k^T), L_k L_k^T = Sigma_k. The stored state
 i of a chain is given the label i mod K (balanced classes).
 
@@ -34,9 +34,9 @@ from functools import partial
 
 import numpy as np
 
-from src.distance import dist2_d0, dist2_delta_c, dist2_delta_perp, dist2_dF
-from src.mvn import exp_map_mvn
-from src.riemannian_gaussian import sample_riemannian_gaussian
+from fisher_rao.distance import dist2_d0, dist2_delta_c, dist2_delta_perp, dist2_dF
+from fisher_rao.mvn import exp_map_mvn
+from fisher_rao.riemannian_gaussian import sample_riemannian_gaussian
 
 P = 7
 TAUS = (0.3, 0.6, 1.0)
@@ -273,7 +273,7 @@ def main() -> None:
     setup = dict(p=P, taus=TAUS, center_radius=CENTER_RADIUS, center_configs=CENTER_CONFIGS,
                  n_chains=N_CHAINS, n_samples_per_chain=N_SAMPLES_PER_CHAIN, thin=THIN, burn_in=BURN_IN,
                  sampling_tol=SAMPLING_TOL, eval_tol=EVAL_TOL,
-                 reference='d_F: BFGS on J(K) from K = 0 (src.distance.dist2_dF), local minimum',
+                 reference='d_F: BFGS on J(K) from K = 0 (fisher_rao.distance.dist2_dF), local minimum',
                  centers={name: dict(means=m.tolist(), covariances=c.tolist(),
                                      pairwise_dist_F=[[float(np.sqrt(dist2_dF(m[i], c[i], m[j], c[j])))
                                                        for j in range(len(m))] for i in range(len(m))])

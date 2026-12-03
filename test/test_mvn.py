@@ -2,10 +2,10 @@ import unittest
 
 import numpy as np
 
-from src.distance import _reduced_problem, _skew_objective, dist2_d0, dist2_dF, dist2_dF_with_minimizer
-from src.mvn import (_lifted_endpoint, _lifted_endpoint_inverse, _lifted_log, _symmetric_function,
+from fisher_rao.distance import _reduced_problem, _skew_objective, dist2_d0, dist2_dF, dist2_dF_with_minimizer
+from fisher_rao.mvn import (_lifted_endpoint, _lifted_endpoint_inverse, _lifted_log, _symmetric_function,
                      _whiten, exp_map_mvn, fisher_norm2, log_map_mvn)
-from src.simulated_data import exp_map_spd
+from fisher_rao.simulated_data import exp_map_spd
 
 
 class TestMVNMaps(unittest.TestCase):

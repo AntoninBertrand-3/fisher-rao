@@ -5,7 +5,7 @@ import numpy as np
 
 from scripts.run_dF_random_geodesics import MAX_ITER, TOL, evaluate_case, latex_sci
 from scripts.run_dF_random_geodesics_repeat import summarize
-from src.mvn import exp_map_mvn, fisher_norm2
+from fisher_rao.mvn import exp_map_mvn, fisher_norm2
 
 N = 30
 LENGTH = 10.0       # d_True, Fisher length of the initial velocity (a, A)

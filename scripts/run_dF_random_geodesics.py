@@ -5,8 +5,8 @@ import time
 import numpy as np
 from scipy.stats import ortho_group
 
-from src.distance import dist2_d0, dist2_dF_iterates
-from src.mvn import exp_map_mvn, fisher_norm2
+from fisher_rao.distance import dist2_d0, dist2_dF_iterates
+from fisher_rao.mvn import exp_map_mvn, fisher_norm2
 
 DIMENSIONS = (2, 5, 10, 30)
 MEAN_NORMS = (0.5, 10.0)        # ||a||

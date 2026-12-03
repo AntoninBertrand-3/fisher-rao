@@ -4,18 +4,18 @@ Nearest-center classification of UCI HAR windows (Anguita et al., 2012/2013) des
 Data: data/UCI HAR Dataset, official split (train: 21 subjects, 7352 windows; test: 9 other
 subjects, 2947 windows), 6 activities. Each window of 128 samples (2.56 s at 50 Hz) of the raw
 channels total_acc_{x,y,z} and body_gyro_{x,y,z} gives a 6-dimensional MVN: sample mean and
-unbiased sample covariance (src.covariance.estimate_descriptors, no regularization). body_acc is
+unbiased sample covariance (fisher_rao.covariance.estimate_descriptors, no regularization). body_acc is
 left out: total_acc - body_acc is the low-pass gravity, nearly constant over a window, which
 makes 9-channel covariances nearly singular (median condition number about 3e5).
 
 Methods (center fitted per class on the training windows, test window assigned to the nearest
 center):
-- dF: Fisher-Rao Karcher mean (src.mean.geometric_mean_mvn) from two starts, the one with the
+- dF: Fisher-Rao Karcher mean (fisher_rao.mean.geometric_mean_mvn) from two starts, the one with the
   lowest Frechet objective (1/2N) sum_i d_F^2 kept (initial step 1, halved when the objective would increase); prediction d_F(center, window), BFGS on J(K).
 - delta_c, delta_perp: Frechet means of the directed triangle divergences of Collas et al.
-  (ICASSP 2022), center first (src.mean.triangle_frechet_mean); prediction delta(center, window).
-- cov_only: affine-invariant SPD geometric mean (src.mean.geometric_mean) and distance
-  d_SPD (src.distance.dist2_Fisher); the means are ignored.
+  (ICASSP 2022), center first (fisher_rao.mean.triangle_frechet_mean); prediction delta(center, window).
+- cov_only: affine-invariant SPD geometric mean (fisher_rao.mean.geometric_mean) and distance
+  d_SPD (fisher_rao.distance.dist2_Fisher); the means are ignored.
 - mean_only: arithmetic mean of the window means and Euclidean distance; covariances ignored.
 All centers are stationary points of their objective, not certified global minima. No test
 window is used to fit or tune anything.
@@ -32,10 +32,10 @@ from functools import partial
 
 import numpy as np
 
-from src.covariance import estimate_descriptors
-from src.distance import dist2_delta_c, dist2_delta_perp, dist2_dF, dist2_Fisher
-from src.mean import geometric_mean, geometric_mean_mvn, triangle_frechet_mean
-from src.mvn import fisher_norm2, log_map_mvn
+from fisher_rao.covariance import estimate_descriptors
+from fisher_rao.distance import dist2_delta_c, dist2_delta_perp, dist2_dF, dist2_Fisher
+from fisher_rao.mean import geometric_mean, geometric_mean_mvn, triangle_frechet_mean
+from fisher_rao.mvn import fisher_norm2, log_map_mvn
 
 DATA_DIR = 'data/UCI HAR Dataset'
 CHANNELS = ('total_acc_x', 'total_acc_y', 'total_acc_z', 'body_gyro_x', 'body_gyro_y', 'body_gyro_z')

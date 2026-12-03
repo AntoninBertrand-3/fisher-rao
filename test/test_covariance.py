@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from src.covariance import estimate_descriptors
+from fisher_rao.covariance import estimate_descriptors
 
 
 class TestEstimateDescriptors(unittest.TestCase):

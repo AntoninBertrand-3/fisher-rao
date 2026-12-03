@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.distance import dist2_d0, dist2_dF
+from fisher_rao.distance import dist2_d0, dist2_dF
 
 
 def mvn_from_log_coordinates(x: np.ndarray, n_features: int) -> tuple[np.ndarray, np.ndarray, float]:

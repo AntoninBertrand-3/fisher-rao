@@ -4,8 +4,8 @@ import time
 import numpy as np
 from scipy.optimize import minimize
 
-from src.distance import _reduced_problem, _skew_objective, dist2_d0, dist2_dF
-from src.simulated_data import random_SPD
+from fisher_rao.distance import _reduced_problem, _skew_objective, dist2_d0, dist2_dF
+from fisher_rao.simulated_data import random_SPD
 
 TOL = 1e-10
 MAX_ITER = 1000

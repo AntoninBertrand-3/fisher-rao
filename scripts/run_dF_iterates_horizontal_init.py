@@ -5,8 +5,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from scripts.run_dF_random_geodesics import build_case
-from src.distance import dist2_dF_iterates
-from src.mvn import _horizontal_generator, _lifted_endpoint, _project, _symmetric_function
+from fisher_rao.distance import dist2_dF_iterates
+from fisher_rao.mvn import _horizontal_generator, _lifted_endpoint, _project, _symmetric_function
 
 
 # Cas de la figure de run_dF_iterates : (n, ||a||, lambda, seed).

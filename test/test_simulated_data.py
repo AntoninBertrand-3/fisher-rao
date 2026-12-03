@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 from scipy.linalg import expm
 
-from src.simulated_data import (exp_map_spd, project_to_spd, projection, random_MVNs,
+from fisher_rao.simulated_data import (exp_map_spd, project_to_spd, projection, random_MVNs,
                                 random_SPD, random_tangent_vector, sym)
 
 

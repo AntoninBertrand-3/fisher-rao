@@ -3,7 +3,7 @@ from typing import Callable
 import numpy as np
 from scipy.optimize import minimize
 
-from src.mvn import exp_map_mvn, fisher_norm2, log_map_mvn
+from fisher_rao.mvn import exp_map_mvn, fisher_norm2, log_map_mvn
 
 
 def arithmetic_mean(means: np.ndarray, covariances: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -231,7 +231,7 @@ def frechet_mean(
     The covariance is parametrized by its Cholesky factor with a logarithmic
     diagonal so that it stays SPD; the minimization uses L-BFGS-B with
     finite-difference gradients. Use dist2_d0 or dist2_dF from
-    src.distance for the geometric means.
+    fisher_rao.distance for the geometric means.
 
     Parameters
     ----------
@@ -401,7 +401,7 @@ def triangle_frechet_mean(
     covariances : ndarray
         SPD covariances of shape (n_mvn, n_features, n_features).
     kind : {'c', 'perp'}
-        Divergence delta_c (src.distance.dist2_delta_c) or delta_perp (dist2_delta_perp).
+        Divergence delta_c (fisher_rao.distance.dist2_delta_c) or delta_perp (dist2_delta_perp).
     tol : float, optional
         Gradient tolerance of BFGS on the normalized parameters (default 1e-8).
     max_iter : int, optional

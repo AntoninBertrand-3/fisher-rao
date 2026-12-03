@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 from scipy.integrate import quad
 
-from src.riemannian_gaussian import mvn_from_log_coordinates, sample_riemannian_gaussian
+from fisher_rao.riemannian_gaussian import mvn_from_log_coordinates, sample_riemannian_gaussian
 
 
 class TestLogCoordinates(unittest.TestCase):

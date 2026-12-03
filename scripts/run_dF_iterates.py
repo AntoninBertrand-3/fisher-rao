@@ -5,7 +5,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 from scripts.run_dF_random_geodesics import build_case
-from src.distance import dist2_dF_iterates
+from fisher_rao.distance import dist2_dF_iterates
 
 
 # (n, ||a||, lambda, seed, préfixe des sorties)

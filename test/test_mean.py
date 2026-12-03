@@ -1,11 +1,11 @@
 import unittest
 import numpy as np
 from scipy.linalg import sqrtm
-from src.distance import dist2_L2, dist2_d0, dist2_dF, dist2_delta_c, dist2_delta_perp
-from src.mean import (arithmetic_mean, geometric_mean, geometric_mean_mvn, frechet_mean,
+from fisher_rao.distance import dist2_L2, dist2_d0, dist2_dF, dist2_delta_c, dist2_delta_perp
+from fisher_rao.mean import (arithmetic_mean, geometric_mean, geometric_mean_mvn, frechet_mean,
                       triangle_frechet_mean, _triangle_objective, _pack, _unpack)
-from src.mvn import fisher_norm2, log_map_mvn
-from src.simulated_data import random_SPD, random_MVNs
+from fisher_rao.mvn import fisher_norm2, log_map_mvn
+from fisher_rao.simulated_data import random_SPD, random_MVNs
 
 
 class TestMeans(unittest.TestCase):
@@ -160,7 +160,7 @@ class TestTriangleFrechetMean(unittest.TestCase):
         return _triangle_objective(params, self.means, self.whiteners, self.logdets, kind)
 
     def test_objective_matches_pairwise_divergences(self):
-        # Batched objective = (1/2N) sum_i delta^2(C, P_i) with the scalar formulas of src.distance.
+        # Batched objective = (1/2N) sum_i delta^2(C, P_i) with the scalar formulas of fisher_rao.distance.
         m, S = _unpack(self.params, 4)
         for kind, dist2 in self.DIVERGENCES.items():
             expected = np.mean([dist2(m, S, mu, C) for mu, C in zip(self.means, self.covs)]) / 2
