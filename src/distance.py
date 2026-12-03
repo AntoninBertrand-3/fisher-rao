@@ -69,6 +69,65 @@ def dist2_d0(mu0: np.ndarray, Sigma0: np.ndarray, mu1: np.ndarray, Sigma1: np.nd
     return 2 * np.sum(np.arccosh(np.maximum(c, 1.0))**2)
 
 
+def dist2_delta_c(mu0: np.ndarray, Sigma0: np.ndarray, mu1: np.ndarray, Sigma1: np.ndarray) -> float:
+    """
+    Squared directed triangle divergence delta_c from N(mu0, Sigma0) to N(mu1, Sigma1).
+
+    Collas et al., ICASSP 2022, Corollary 1 (docs/triangle_divergences.md), in the metric
+    of notation.md. With h = mu1 - mu0, q = h^T Sigma0^{-1} h, ell = (logdet Sigma1 -
+    logdet Sigma0) / n and c = exp(ell),
+    delta_c^2 = 2 arccosh^2((c + 1 + q/2) / (2 sqrt(c))) + (n-1) ell^2/2 + d_SPD(c Sigma0, Sigma1)^2/2
+              = 2 arccosh^2(1 + t) + d_SPD(Sigma0, Sigma1)^2/2 - ell^2/2,
+    with t = 2 sinh^2(ell/4) + q exp(-ell/2) / 4. It is generally asymmetric and not
+    the Fisher-Rao distance; it equals d_F^2 for n = 1, equal means or equal covariances.
+
+    Parameters
+    ----------
+    mu0, mu1 : ndarray
+        Means of shape (n_features,).
+    Sigma0, Sigma1 : ndarray
+        SPD covariance matrices of shape (n_features, n_features).
+
+    Returns
+    -------
+    float
+        Squared divergence delta_c^2(N(mu0, Sigma0), N(mu1, Sigma1)).
+    """
+    h = mu1 - mu0
+    q = h @ np.linalg.solve(Sigma0, h)
+    ell = (np.linalg.slogdet(Sigma1)[1] - np.linalg.slogdet(Sigma0)[1]) / h.size
+    t = 2 * np.sinh(ell / 4)**2 + q * np.exp(-ell / 2) / 4
+    # arccosh(1 + t) = 2 arcsinh(sqrt(t / 2)), accurate for small t.
+    return 2 * (2 * np.arcsinh(np.sqrt(t / 2)))**2 + dist2_Fisher(Sigma0, Sigma1) / 2 - ell**2 / 2
+
+
+def dist2_delta_perp(mu0: np.ndarray, Sigma0: np.ndarray, mu1: np.ndarray, Sigma1: np.ndarray) -> float:
+    """
+    Squared directed triangle divergence delta_perp from N(mu0, Sigma0) to N(mu1, Sigma1).
+
+    Collas et al., ICASSP 2022, Corollary 2 (docs/triangle_divergences.md), in the metric
+    of notation.md. With h = mu1 - mu0 and q = h^T Sigma0^{-1} h,
+    delta_perp^2 = arccosh^2(1 + q) / 2 + d_SPD(Sigma0 + h h^T / 2, Sigma1)^2 / 2.
+    It is generally asymmetric and not the Fisher-Rao distance; it equals d_F^2 for
+    equal means.
+
+    Parameters
+    ----------
+    mu0, mu1 : ndarray
+        Means of shape (n_features,).
+    Sigma0, Sigma1 : ndarray
+        SPD covariance matrices of shape (n_features, n_features).
+
+    Returns
+    -------
+    float
+        Squared divergence delta_perp^2(N(mu0, Sigma0), N(mu1, Sigma1)).
+    """
+    h = mu1 - mu0
+    q = h @ np.linalg.solve(Sigma0, h)
+    return (2 * np.arcsinh(np.sqrt(q / 2)))**2 / 2 + dist2_Fisher(Sigma0 + np.outer(h, h) / 2, Sigma1) / 2
+
+
 def _reduced_problem(mu0: np.ndarray, Sigma0: np.ndarray, mu1: np.ndarray,
                      Sigma1: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """
