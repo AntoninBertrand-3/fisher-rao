@@ -1,5 +1,28 @@
 # Current research state
 
+## Riemannian Frechet means with analytic gradients: d_0, delta_c, delta_perp (2026-12-07)
+
+`fisher_rao.mean.riemannian_frechet_mean(means, covariances, kind in {'d0','c','perp'})`:
+Frechet mean argmin_P (1/2N) sum_i dist2(P, P_i), center first, by Riemannian gradient descent
+in the Fisher metric, Armijo backtracking, second-order retraction r = x + Xx/2,
+Q = I + X + (XX - xx^T)/2 at N(0, I), start = arithmetic mean, data affinely normalized first.
+Replaces finite differences (`frechet_mean`) for d_0; the BFGS `triangle_frechet_mean` is kept.
+
+- d_0 gradient (`_d0_terms`, **derived and checked**): T = E C^{-1} E / 4 + u u^T / 2 = Z Z^T - I
+  with E = C - I - u u^T/2, d_0^2/2 = sum asinh^2(sqrt(lambda(T))); dTr f(T) = Tr(K dT),
+  g_u = (K - B) u, G_C = B - R K R^T/4, B = (RK + KR^T)/4, R = C^{-1}E; Riemannian gradient at
+  the center g = -g_u, H = -sym(g_u u^T) - C G_C - G_C C. Derivation from a user note
+  (2026-12-07), rechecked by hand; tests: objective = pairwise `dist2_d0`, directional
+  derivatives vs finite differences (incl. u = 0, C = I, C = 2I), center = `frechet_mean`
+  with d_0 (n = 4, N = 12) to 1e-5 with a lower objective.
+- Triangles: Riemannian gradient g = L^T g_m, H = 2 L^T G L from `_triangle_terms`; centers
+  match `triangle_frechet_mean` to 1e-6 (n = 4).
+- Limit: the Armijo test on objective values cannot resolve gradient norms below
+  ~sqrt(eps * F) (~1e-8 for F = O(1)); smaller tol ends with a line-search failure.
+- Cost at p = 107, N = 160 (synthetic, numerical observation): one d_0 objective+gradient pass
+  ~2.4 s, triangles ~0.7 s.
+- Tests: 88 pass.
+
 ## Moderate parent-gap MDM control (2026-10-19)
 
 **Numerical observation.** After the extreme-parent stress test exposed Fisher

@@ -3,7 +3,8 @@ import numpy as np
 from scipy.linalg import sqrtm
 from fisher_rao.distance import dist2_L2, dist2_d0, dist2_dF, dist2_delta_c, dist2_delta_perp
 from fisher_rao.mean import (arithmetic_mean, geometric_mean, geometric_mean_mvn, frechet_mean,
-                      triangle_frechet_mean, _triangle_objective, _pack, _unpack)
+                      triangle_frechet_mean, riemannian_frechet_mean, _triangle_objective, _pack,
+                      _unpack, _center_terms, _relative, _d0_terms)
 from fisher_rao.mvn import fisher_norm2, log_map_mvn
 from fisher_rao.simulated_data import random_SPD, random_MVNs
 
@@ -215,6 +216,116 @@ class TestTriangleFrechetMean(unittest.TestCase):
             _, S, info = triangle_frechet_mean(self.means, self.covs, kind)
             self.assertLess(info['grad_norm'], 1e-7)
             self.assertTrue((np.linalg.eigvalsh(S) > 0).all())
+
+
+class TestRiemannianFrechetMean(unittest.TestCase):
+    DIVERGENCES = {'d0': dist2_d0, 'c': dist2_delta_c, 'perp': dist2_delta_perp}
+
+    def setUp(self):
+        rng = np.random.default_rng(5)
+        n, N = 4, 12
+        self.means = rng.normal(size=(N, n))
+        X = rng.normal(size=(N, n, n))
+        self.covs = X @ X.transpose(0, 2, 1) / n + 0.3 * np.eye(n)
+        # Edge cases: an observation equal to the center (u = 0, C = I) and one with u = 0 and
+        # C = 2 I (multiple spectrum), the center being N(m, S) below.
+        G = rng.normal(size=(n, n))
+        self.m, self.S = rng.normal(size=n), G @ G.T / n + np.eye(n)
+        self.means[0], self.covs[0] = self.m, self.S
+        self.means[1], self.covs[1] = self.m, 2 * self.S
+        lam, U = np.linalg.eigh(self.covs)
+        self.data = dict(means=self.means, covariances=self.covs,
+                         whiteners=(U * lam[:, None, :]**-0.5) @ U.transpose(0, 2, 1),
+                         logdets=np.sum(np.log(lam), axis=1))
+
+    def objective(self, kind, m, S):
+        return np.mean([self.DIVERGENCES[kind](m, S, mu, C) for mu, C in zip(self.means, self.covs)]) / 2
+
+    def test_objective_matches_pairwise_divergences(self):
+        for kind in self.DIVERGENCES:
+            value = _center_terms(kind, self.m, self.S, self.data)[0]
+            self.assertAlmostEqual(value / self.objective(kind, self.m, self.S), 1.0, places=11)
+
+    def test_relative_coordinates(self):
+        L = np.linalg.cholesky(self.S)
+        u, C = _relative(self.m, L, self.means, self.covs)
+        iL = np.linalg.inv(L)
+        np.testing.assert_allclose(u, (self.means - self.m) @ iL.T, atol=1e-12)
+        np.testing.assert_allclose(C, iL @ self.covs @ iL.T, atol=1e-12)
+
+    def test_riemannian_gradient_matches_directional_derivatives(self):
+        # dF along the center variation (L x, L X L^T) equals g^T x + Tr(H X) / 2.
+        rng = np.random.default_rng(6)
+        eps = 1e-5
+        for kind in self.DIVERGENCES:
+            _, g, H, L = _center_terms(kind, self.m, self.S, self.data)
+            for _ in range(5):
+                x, Y = rng.normal(size=4), rng.normal(size=(4, 4))
+                X = Y + Y.T
+                plus = self.objective(kind, self.m + eps * L @ x, L @ (np.eye(4) + eps * X) @ L.T)
+                minus = self.objective(kind, self.m - eps * L @ x, L @ (np.eye(4) - eps * X) @ L.T)
+                self.assertAlmostEqual((plus - minus) / (2 * eps), g @ x + 0.5 * np.sum(H * X), places=6)
+
+    def test_d0_gradient_vanishes_at_identical_data(self):
+        # All observations equal to the center: u = 0, C = I, T = 0 (fully multiple spectrum).
+        u, C = np.zeros((3, 4)), np.repeat(np.eye(4)[None], 3, axis=0)
+        value, g, H = _d0_terms(u, C)
+        self.assertEqual(value, 0.0)
+        np.testing.assert_allclose(g, 0, atol=1e-15)
+        np.testing.assert_allclose(H, 0, atol=1e-15)
+
+    def test_single_observation_is_its_own_center(self):
+        for kind in self.DIVERGENCES:
+            m, S, info = riemannian_frechet_mean(self.means[2:3], self.covs[2:3], kind)
+            self.assertTrue(info['converged'])
+            np.testing.assert_allclose(m, self.means[2], atol=1e-10)
+            np.testing.assert_allclose(S, self.covs[2], atol=1e-10)
+
+    def test_triangle_centers_match_bfgs(self):
+        for kind in ('c', 'perp'):
+            m, S, info = riemannian_frechet_mean(self.means, self.covs, kind, max_iter=2000, tol=1e-9)
+            m_ref, S_ref, _ = triangle_frechet_mean(self.means, self.covs, kind, tol=1e-10)
+            self.assertTrue(info['converged'])
+            np.testing.assert_allclose(m, m_ref, atol=1e-6)
+            np.testing.assert_allclose(S, S_ref, atol=1e-6)
+
+    def test_d0_center_matches_finite_difference_frechet_mean(self):
+        # tol = 1e-8: the Armijo test on F = O(1) cannot resolve gradient norms below ~sqrt(eps).
+        m, S, info = riemannian_frechet_mean(self.means, self.covs, 'd0', max_iter=2000, tol=1e-8)
+        m_ref, S_ref = frechet_mean(self.means, self.covs, dist2_d0, init=(m, S))
+        self.assertTrue(info['converged'])
+        self.assertLessEqual(info['objective'], self.objective('d0', m_ref, S_ref) + 1e-12)
+        np.testing.assert_allclose(m, m_ref, atol=1e-5)
+        np.testing.assert_allclose(S, S_ref, atol=1e-5)
+
+    def test_equal_means_give_spd_geometric_mean(self):
+        # d_0 = d_F = d_SPD / sqrt(2) when the means are equal (all three divergences).
+        same = np.repeat(self.means[2:3], len(self.covs), axis=0)
+        G = geometric_mean(self.covs, max_iter=500, tol=1e-13)
+        for kind in self.DIVERGENCES:
+            m, S, _ = riemannian_frechet_mean(same, self.covs, kind, max_iter=2000, tol=1e-10)
+            np.testing.assert_allclose(m, self.means[2], atol=1e-8)
+            np.testing.assert_allclose(S, G, atol=1e-7)
+
+    def test_affine_equivariance(self):
+        A = np.array([[1.2, .3, 0., .1], [-.2, .8, .5, 0.], [.1, 0., 1.5, -.3], [0., .4, 0., .9]])
+        b = np.array([1., -2., .5, 3.])
+        for kind in self.DIVERGENCES:
+            m, S, _ = riemannian_frechet_mean(self.means, self.covs, kind, max_iter=10)
+            m_t, S_t, _ = riemannian_frechet_mean(self.means @ A.T + b, A @ self.covs @ A.T, kind, max_iter=10)
+            np.testing.assert_allclose(m_t, A @ m + b, atol=1e-8)
+            np.testing.assert_allclose(S_t, A @ S @ A.T, atol=1e-8)
+
+    def test_max_iter_and_monotone_objective(self):
+        log = []
+        for kind in self.DIVERGENCES:
+            _, S, info = riemannian_frechet_mean(self.means, self.covs, kind, max_iter=3,
+                                                 tol=1e-14, callback=lambda *a: log.append(a))
+            self.assertFalse(info['converged'])
+            self.assertEqual(info['n_iter'], 3)
+            self.assertTrue(np.all(np.diff(info['objectives']) < 0))
+            self.assertTrue((np.linalg.eigvalsh(S) > 0).all())
+        self.assertEqual(len(log), 3 * 4)
 
 
 if __name__ == "__main__":
